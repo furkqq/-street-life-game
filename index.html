@@ -1813,7 +1813,13 @@ async function fetchToCache(url, expectedBytes, onProgress) {
   if (cache) {
     try {
       const hit = await cache.match(url);
-      if (hit) { if (actualAssetBytes + expectedBytes > MAX_DOWNLOAD_BYTES - CORE_BUDGET_BYTES) throw new Error('600 MB sınırı'); actualAssetBytes += expectedBytes; onProgress(expectedBytes, true); return hit; }
+      if (hit) {
+        const cachedBytes = (await hit.clone().blob()).size;
+        if (actualAssetBytes + cachedBytes > MAX_DOWNLOAD_BYTES - CORE_BUDGET_BYTES) throw new Error('600 MB sınırı');
+        actualAssetBytes += cachedBytes;
+        onProgress(cachedBytes, true);
+        return hit;
+      }
     } catch (e) {}
   }
   // Do not pretend a byte offset is resumable unless partial bytes are persisted.
@@ -1888,6 +1894,13 @@ async function runPreloader() {
       doneBytes += a.sizeBytes || 0;
     } catch (err) {
       if (err && err.message === 'PAUSED') return;
+      if (err && String(err.message).includes('600 MB')) {
+        setPre(0, 'Hata: 600 MB indirme sınırına ulaşıldı. Ek indirme durduruldu.');
+        setBudgetLabel(CORE_BUDGET_BYTES + actualAssetBytes, MAX_DOWNLOAD_BYTES, 'İNDİRME DURDURULDU');
+        if (pauseBtn) pauseBtn.style.display = 'none';
+        return;
+      }
+      setPre(82, 'Bir ek varlık indirilemedi; mevcut oyun dosyalarıyla devam ediliyor.');
     }
   }
   if (pauseBtn) pauseBtn.style.display = 'none';
