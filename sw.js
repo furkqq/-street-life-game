@@ -1,6 +1,6 @@
 const CACHE_VERSION = 'street-life-shell-v1';
 const CORE_FILES = ['./', './index.html', './assets/asset-manifest.json'];
-const THREE_CDN = 'cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
+const THREE_CDN_PATH = '/ajax/libs/three.js/r128/three.min.js';
 
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
@@ -23,7 +23,7 @@ self.addEventListener('fetch', event => {
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
 
-  if (url.hostname === 'cdnjs.cloudflare.com' && url.pathname.includes(THREE_CDN)) {
+  if (url.hostname === 'cdnjs.cloudflare.com' && url.pathname === THREE_CDN_PATH) {
     event.respondWith((async () => {
       const cache = await caches.open(CACHE_VERSION);
       const cached = await cache.match(request);
