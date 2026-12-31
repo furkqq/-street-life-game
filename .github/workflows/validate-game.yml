@@ -1,0 +1,38 @@
+name: Validate browser game
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "index.html"
+      - "sw.js"
+      - "assets/asset-manifest.json"
+      - ".github/workflows/validate-game.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Extract and check game JavaScript
+        run: |
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          html = Path("index.html").read_text(encoding="utf-8")
+          scripts = re.findall(r"<script(?:\\s[^>]*)?>([\\s\\S]*?)</script>", html, re.I)
+          inline = [s for s in scripts if s.strip()]
+          if not inline:
+              raise SystemExit("No inline game script found")
+          Path("/tmp/game-inline.js").write_text("\\n".join(inline), encoding="utf-8")
+          print(f"Extracted {len(inline)} inline script(s)")
+          PY
+          node --check /tmp/game-inline.js
+          node --check sw.js
