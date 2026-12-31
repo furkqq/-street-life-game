@@ -1,19 +1,24 @@
-# Street Life — 3D Highway Prototype
+# Street Life — Otoyol Sim V2
 
-A mobile-first browser driving prototype built with Three.js.
+Mobile-first 3D browser driving game built with Three.js.
+
+## Main game
+- `index.html` is the GitHub Pages entry point.
+- The previous root prototype is preserved at `backups/2026-12-31-index-before-upgrade.html`.
+- The detailed Otoyol Sim V2 source remains at `otoyol-sim-v2/index.html`.
+
+## Current gameplay
+- Three selectable maps: bridge/city, forest/mountain, and coast.
+- Five logo-free procedural vehicle designs with different tuning and synthesized engine profiles.
+- Preserved vehicle handling, drift, traffic, collision, lap gates, nitro, garage tuning, weather, day/night, five camera views, touch and keyboard controls.
+- Engine, turbo, wind, tire, shift, exhaust and impact sound synthesis.
+- Mobile graphics presets and a 600 MB hard cap for optional external assets.
+
+## Offline and asset budget
+The service worker caches the game shell and the Three.js runtime after a successful online visit. Optional models/audio must be declared in `assets/asset-manifest.json` with verified byte sizes. Keep the total below 600 MB; the loader reserves 2 MB for the core runtime. The manifest is currently empty, so no external vehicle model pack is claimed as installed.
+
+## Development checks
+A GitHub Actions workflow extracts the inline game script and runs `node --check`, and also checks the service worker syntax. This is static syntax validation, not a claim of full Android device playtesting.
 
 ## Run locally
-Open `index.html` through a local web server. The Three.js module is loaded from jsDelivr, so an internet connection is required.
-
-## GitHub Pages
-In the repository settings, open **Pages** and set **Deploy from a branch**, branch **main**, folder **/(root)**. Save. The game will be served from the repository's GitHub Pages URL after deployment finishes.
-
-## Current prototype
-- Procedural curved highway and roadside scenery
-- Third-person, close follow and cockpit-style camera positions
-- Touch and keyboard steering, throttle and brake
-- Speed display
-- Synthesized engine tone and exhaust-pop sound with a brief flame effect
-
-## Known limitations
-This is an early prototype, not a full vehicle simulator. Vehicle physics, collision handling, traffic, garage, extra maps and detailed vehicle models are not implemented yet. Audio is synthesized with Web Audio API rather than recorded exhaust samples.
+Serve the repository root with any static HTTP server; do not open the page as a file URL because ES modules/service workers and browser caching require an HTTP(S) origin.
