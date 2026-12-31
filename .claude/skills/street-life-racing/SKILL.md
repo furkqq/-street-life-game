@@ -27,3 +27,11 @@ A Turkish-language, mobile-first 3D browser driving game, playable in Android Ch
 - Touch inputs release on pointer-up, pointer-cancel and lost pointer capture.
 - Garage and pause stop simulation updates.
 - Resize works in portrait and landscape.
+
+## Preservation and release rules
+- Treat the existing `stepPhysics()`, `stepGame()`, `keyMap`, `setKey()`, vehicle specifications, map definitions, garage settings, and saved configuration keys as protected systems. Do not replace or remove them during visual or asset work.
+- Before touching protected systems, create a backup and document the exact reason. Prefer additive adapters and render-only changes.
+- Preserve the three existing maps and all five vehicle selections. New GLB assets must have a procedural fallback so missing/failed downloads never remove a playable vehicle.
+- Enforce the 600 MB ceiling using actual transferred and cached byte counts, not only manifest estimates. Stop optional downloads before the cap; reserve 2 MB for the core runtime.
+- A syntax workflow passing is not equivalent to a browser playtest. Report static checks, browser checks and real-device checks separately.
+- The original root prototype is preserved under `backups/`; the root `index.html` is now the canonical Pages entry point.
